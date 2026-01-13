@@ -24,11 +24,13 @@ function importData(event) {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (e) => {
-        const data = JSON.parse(e.target.result);
-        Storage.save('ingredients', data.ingredients || []);
-        Storage.save('recipes', data.recipes || []);
-        Storage.save('mealplan', data.mealplan || []);
-        location.reload();
+        try {
+            const data = JSON.parse(e.target.result);
+            Storage.save('ingredients', data.ingredients || []);
+            Storage.save('recipes', data.recipes || []);
+            Storage.save('mealplan', data.mealplan || []);
+            location.reload();
+        } catch (err) { alert("Invalid file format"); }
     };
     reader.readAsText(file);
 }
