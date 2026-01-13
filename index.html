@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MacroPlanner</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <button onclick="showSection('ingredients')">Ingredients</button>
+        <button onclick="showSection('recipes')">Recipes</button>
+        <button onclick="showSection('planner')">Meal Plan</button>
+    </nav>
+
+    <main id="app">
+        <section id="ingredients-section">
+            <h2>Add Ingredient</h2>
+            <form id="ingredient-form">
+                <input type="text" id="ing-name" placeholder="Ingredient Name" required>
+                <input type="number" id="ing-qty" placeholder="Purchase Qty (oz)" step="0.1" required>
+                <div class="grid-inputs">
+                    <input type="number" id="ing-cal" placeholder="Calories">
+                    <input type="number" id="ing-pro" placeholder="Protein (g)">
+                    <input type="number" id="ing-fat" placeholder="Fat (g)">
+                    <input type="number" id="ing-carb" placeholder="Carbs (g)">
+                    <input type="number" id="ing-fiber" placeholder="Fiber (g)">
+                    <input type="number" id="ing-sugar" placeholder="Sugar (g)">
+                    <input type="number" id="ing-sod" placeholder="Sodium (mg)">
+                </div>
+                <button type="submit">Save Ingredient</button>
+            </form>
+            <div id="ingredient-list"></div>
+        </section>
+
+        <section id="recipes-section" style="display:none;">
+            <h2>Create Recipe</h2>
+            <form id="recipe-form">
+                <input type="text" id="rec-name" placeholder="Recipe Name" required>
+                <div id="recipe-ingredients-input"></div>
+                <button type="button" class="secondary" onclick="addIngredientRow()">+ Add Ingredient</button>
+                <textarea id="rec-steps" placeholder="Preparation steps..."></textarea>
+                <button type="submit">Save Recipe</button>
+            </form>
+            <div id="recipe-list"></div>
+        </section>
+
+        <section id="planner-section" style="display:none;">
+            <h2>Weekly Meal Plan</h2>
+            <div id="weekly-grid"></div>
+            <h3>Shopping List & Leftovers</h3>
+            <div id="shopping-results"></div>
+        </section>
+    </main>
+
+    <div class="backup-controls">
+        <button onclick="exportData()">Download Backup (JSON)</button>
+        <button onclick="document.getElementById('importFile').click()">Restore from Backup</button>
+        <input type="file" id="importFile" style="display:none" onchange="importData(event)">
+        <button class="danger" onclick="clearAllData()">Clear All Data</button>
+    </div>
+
+    <script src="storage.js"></script>
+    <script src="ui.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
