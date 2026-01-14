@@ -6,7 +6,8 @@ const Storage = {
     },
     getIngredients() { return this.load('ingredients'); },
     getRecipes() { return this.load('recipes'); },
-    getPlan() { return this.load('mealplan'); }
+    getPlan() { return this.load('mealplan'); },
+    getPlanPeople() { return this.load('planPeople') || 1; }
 };
 
 function exportData() {
