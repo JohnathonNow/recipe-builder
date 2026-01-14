@@ -49,10 +49,14 @@ function generateShoppingList() {
     const plan = Storage.getPlan();
     const recipes = Storage.getRecipes();
     const ingredients = Storage.getIngredients();
+    const planPeople = Storage.getPlanPeople();
     let needed = {};
     plan.forEach(p => {
         const recipe = recipes.find(r => r.name === p.recipeName);
-        if (recipe) recipe.ingredients.forEach(i => needed[i.name] = (needed[i.name] || 0) + i.amount);
+        if (recipe) {
+            const scale = planPeople / (recipe.servings || 1);
+            recipe.ingredients.forEach(i => needed[i.name] = (needed[i.name] || 0) + (i.amount * scale));
+        }
     });
     const report = Object.keys(needed).map(name => {
         const ing = ingredients.find(i => i.name === name);
@@ -90,6 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const rows = document.querySelectorAll('.ingredient-row');
         recipes.push({
             name: document.getElementById('rec-name').value,
+            servings: parseFloat(document.getElementById('rec-servings').value) || 1,
             steps: document.getElementById('rec-steps').value,
             ingredients: Array.from(rows).map(r => ({
                 name: r.querySelector('.rec-ing-select').value,

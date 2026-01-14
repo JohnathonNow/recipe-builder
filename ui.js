@@ -15,6 +15,7 @@ const UI = {
         const list = document.getElementById('recipe-list');
         list.innerHTML = Storage.getRecipes().map((r, idx) => {
             const m = calculateRecipeMacros(r);
+            const s = r.servings || 1;
             return `
                 <div class="card">
                     <div style="display:flex; justify-content:space-between;">
@@ -24,7 +25,7 @@ const UI = {
                             <button class="danger" style="padding:2px 5px" onclick="deleteRecipe(${idx})">Delete</button>
                         </div>
                     </div>
-                    <small>${m.cal.toFixed(0)} kcal | P: ${m.pro.toFixed(1)}g | C: ${m.carb.toFixed(1)}g</small>
+                    <small>Per Serving: ${(m.cal / s).toFixed(0)} kcal | P: ${(m.pro / s).toFixed(1)}g | C: ${(m.carb / s).toFixed(1)}g | Serves: ${s}</small>
                 </div>`;
         }).join('');
     },
@@ -35,20 +36,39 @@ const UI = {
         const plan = Storage.getPlan();
         
         grid.innerHTML = days.map(day => {
-            const p = plan.find(x => x.day === day);
-            const recipe = recipes.find(r => r.name === p?.recipeName);
-            const m = recipe ? calculateRecipeMacros(recipe) : { cal: 0, pro: 0, carb: 0 };
+            let dailyMacros = { cal: 0, pro: 0, carb: 0 };
+            const meals = ['Breakfast', 'Lunch', 'Dinner'];
+
+            const mealSelects = meals.map(meal => {
+                const type = meal.toLowerCase();
+                const p = plan.find(x => x.day === day && x.type === type);
+                const recipe = recipes.find(r => r.name === p?.recipeName);
+
+                if (recipe) {
+                     const m = calculateRecipeMacros(recipe);
+                     const s = recipe.servings || 1;
+                     dailyMacros.cal += m.cal / s;
+                     dailyMacros.pro += m.pro / s;
+                     dailyMacros.carb += m.carb / s;
+                }
+
+                return `
+                    <div style="margin-bottom:5px">
+                        <small>${meal}</small>
+                        <select onchange="updatePlan('${day}', '${type}', this.value)" style="margin:2px 0">
+                            <option value="">-</option>
+                            ${recipes.map(r => `<option value="${r.name}" ${p?.recipeName === r.name ? 'selected' : ''}>${r.name}</option>`).join('')}
+                        </select>
+                    </div>`;
+            }).join('');
             
             return `
-                <div class="day-card" style="${recipe ? 'border-color:#007bff; background:#f8fbff' : ''}">
+                <div class="day-card" style="${dailyMacros.cal > 0 ? 'border-color:#007bff; background:#f8fbff' : ''}">
                     <strong>${day}</strong>
-                    <select onchange="updatePlan('${day}', this.value)">
-                        <option value="">- No Meal -</option>
-                        ${recipes.map(r => `<option value="${r.name}" ${p?.recipeName === r.name ? 'selected' : ''}>${r.name}</option>`).join('')}
-                    </select>
+                    ${mealSelects}
                     <div class="day-stats">
-                        <b>${m.cal.toFixed(0)}</b> kcal<br>
-                        P: ${m.pro.toFixed(0)}g C: ${m.carb.toFixed(0)}g
+                        <b>${dailyMacros.cal.toFixed(0)}</b> kcal<br>
+                        P: ${dailyMacros.pro.toFixed(0)}g C: ${dailyMacros.carb.toFixed(0)}g
                     </div>
                 </div>`;
         }).join('');
@@ -60,12 +80,18 @@ const UI = {
     }
 };
 
-function updatePlan(day, recipeName) {
-    let plan = Storage.getPlan().filter(p => p.day !== day);
-    if (recipeName) plan.push({ day, recipeName });
+function updatePlan(day, type, recipeName) {
+    let plan = Storage.getPlan().filter(p => !(p.day === day && p.type === type));
+    if (recipeName) plan.push({ day, type, recipeName });
     Storage.save('mealplan', plan);
     UI.renderPlanner();
     generateShoppingList();
+}
+
+function updatePlanPeople(val) {
+    Storage.save('planPeople', parseInt(val) || 1);
+    generateShoppingList();
+    UI.renderPlanner();
 }
 
 function showSection(id) {
